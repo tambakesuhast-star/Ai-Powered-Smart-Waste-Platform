@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wastewise
+      POSTGRES_USER: wastewise
+      POSTGRES_PASSWORD: wastewise_dev_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wastewise -d wastewise"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  wastewise:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      SECRET_KEY: change-this-secret-in-production
+      REFRESH_SECRET_KEY: change-this-refresh-secret-in-production
+      DATABASE_URL: postgresql+psycopg2://wastewise:wastewise_dev_password@db:5432/wastewise
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

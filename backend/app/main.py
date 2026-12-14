@@ -1,8 +1,9 @@
 from contextlib import asynccontextmanager
 import logging
-from fastapi import FastAPI, Request
+from pathlib import Path
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.v1 import (
@@ -95,6 +96,22 @@ def create_app() -> FastAPI:
             "gemini_configured": settings.gemini_configured,
             "payment_processing_enabled": settings.PAYMENT_GATEWAY_ENABLED,
         }
+
+    # Serve built React frontend as a single-service deploy when web/dist exists
+    web_dist = Path(__file__).resolve().parent.parent.parent / "web" / "dist"
+    if web_dist.is_dir():
+        assets_dir = web_dist / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="web-assets")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_spa(full_path: str):
+            if full_path.startswith(("api/", "uploads/", "docs", "redoc", "openapi.json", "health")):
+                raise HTTPException(status_code=404, detail="Not found")
+            candidate = (web_dist / full_path).resolve()
+            if full_path and candidate.is_file() and web_dist in candidate.parents:
+                return FileResponse(candidate)
+            return FileResponse(web_dist / "index.html")
 
     return app
 
