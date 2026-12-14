@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "WASTEWISE",
+    "slug": "wastewise",
+    "scheme": "wastewise",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.wastewise.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "WASTEWISE uses the camera to scan and classify waste items.",
+        "NSLocationWhenInUseUsageDescription": "WASTEWISE uses your location only with consent to find nearby recycling centres."
+      }
+    },
+    "android": {
+      "package": "in.wastewise.app",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow WASTEWISE to access your camera to scan waste items."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow WASTEWISE to find nearby recycling centres."
+        }
+      ]
+    ]
+  }
+}
